@@ -224,11 +224,22 @@ def build_inventory_agent() -> Agent:
     only retrieves data for the OrchestratorAgent to share with downstream agents.
     """
 
-    # TODO: Create a BedrockModel using the WORKER model
-    pass
+    # done: Create a BedrockModel using the WORKER model
+    model = BedrockModel(model_id=config.WORKER_MODEL_ID, region_name=config.AWS_REGION, temperature=0.1)
+    
 
-    # TODO: System prompt for the Inventory Agent
-    pass
+    # done: System prompt for the Inventory Agent
+     system_prompt = (
+       "You are an Inventory Agent for NovaMart, an ecommerce platform. 
+       "You are part of a multi-agent customer support system"
+       "Your job is to gather facts about the customer and their order(s) from DynamoDB tables"
+       "You have the following tools:"
+       "1) check_order_status: report the status of the order"
+       "2) get_customer_tier: report the tier of the customer"
+       "3)list_customer_orders: report all orders made by the customer"
+
+       "You will only gather and report facts from the DynamoDB tables, NEVER try to make decisions about refunds or customer eligibility"
+     )
 
     # TODO: Implement check_order_status
     # NOTE: the Orders table has a COMPOSITE key (customer_id = partition key,
@@ -248,7 +259,32 @@ def build_inventory_agent() -> Agent:
             Order record (order_id, status, product_name, order_date, price, ...)
             or a not-found message
         """
-        pass
+        orders_table = dynamodb.Table(config.ORDERS_TABLE)
+
+        try:
+            order_key = {
+                 "customer_id": customer_id,
+                 "order_id": order_id
+            }
+
+             result = orders_table.get_item(Key=order_key)
+             order_details = result.get("Item")
+
+             if order_details is None:
+                 return {
+                     "error": "No matching order was found.",
+                     "customer_id": customer_id,
+                     "order_id": order_id
+                    }
+
+             return order_details
+
+         except ClientError as error:
+             return {
+                "error": "Unable to retrieve order information.",
+                "details": str(error)
+             }
+      
 
     # TODO: Implement get_customer_tier
     @tool
