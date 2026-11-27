@@ -230,7 +230,7 @@ def build_inventory_agent() -> Agent:
 
     # done: System prompt for the Inventory Agent
      system_prompt = (
-       "You are an Inventory Agent for NovaMart, an ecommerce platform. 
+       "You are an Inventory Agent for NovaMart, an ecommerce platform."
        "You are part of a multi-agent customer support system"
        "Your job is to gather facts about the customer and their order(s) from DynamoDB tables"
        "You have the following tools:"
@@ -298,8 +298,30 @@ def build_inventory_agent() -> Agent:
 
         Returns:
             Customer profile including tier and account details
-        """
-        pass
+        """        
+        cust_table = dynamodb.Table(config.CUSTOMERS_TABLE)
+
+        try:
+            cust_key = {
+                 "customer_id": customer_id
+                 }
+
+             result = cust_table.get_item(Key=cust_key)
+             cust_details = result.get("Item")
+
+             if cust_details is None:
+                 return {
+                     "error": "Customer was not found",
+                     "customer_id": customer_id,
+                    }             
+             return cust_details
+
+         except ClientError as error:
+             return {
+                "error": "Unable to retrieve customer information.",
+                "details": str(error)
+             }
+
 
     # TODO: Implement list_customer_orders
     @tool
@@ -316,7 +338,11 @@ def build_inventory_agent() -> Agent:
         pass
 
     # TODO: Instantiate and return the Agent
-    pass
+     return Agent(
+        model=model,
+        system_prompt=system_prompt,
+        tools=[check_order_status, get_customer_tier, list_customer_orders]
+    )
 
 
 # ───────────────────────────────────────────────────────
