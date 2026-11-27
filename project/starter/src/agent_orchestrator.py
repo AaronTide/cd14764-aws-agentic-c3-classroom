@@ -229,7 +229,7 @@ def build_inventory_agent() -> Agent:
     
 
     # done: System prompt for the Inventory Agent
-     system_prompt = (
+    system_prompt = (
        "You are an Inventory Agent for NovaMart, an ecommerce platform."
        "You are part of a multi-agent customer support system"
        "Your job is to gather facts about the customer and their order(s) from DynamoDB tables"
@@ -241,7 +241,7 @@ def build_inventory_agent() -> Agent:
        "You will only gather and report facts from the DynamoDB tables, NEVER try to make decisions about refunds or customer eligibility"
      )
 
-    # TODO: Implement check_order_status
+    # done: Implement check_order_status
     # NOTE: the Orders table has a COMPOSITE key (customer_id = partition key,
     # order_id = sort key), so a get_item needs BOTH values. That is why this
     # tool takes customer_id as well as order_id.
@@ -267,26 +267,26 @@ def build_inventory_agent() -> Agent:
                  "order_id": order_id
             }
 
-             result = orders_table.get_item(Key=order_key)
-             order_details = result.get("Item")
+            result = orders_table.get_item(Key=order_key)
+            order_details = result.get("Item")
 
-             if order_details is None:
+            if order_details is None:
                  return {
                      "error": "No matching order was found.",
                      "customer_id": customer_id,
                      "order_id": order_id
                     }
 
-             return order_details
+            return order_details
 
-         except ClientError as error:
+        except ClientError as error:
              return {
                 "error": "Unable to retrieve order information.",
                 "details": str(error)
              }
       
 
-    # TODO: Implement get_customer_tier
+    # done: Implement get_customer_tier
     @tool
     def get_customer_tier(customer_id: str) -> dict:
         """
@@ -306,24 +306,24 @@ def build_inventory_agent() -> Agent:
                  "customer_id": customer_id
                  }
 
-             result = cust_table.get_item(Key=cust_key)
-             cust_details = result.get("Item")
+            result = cust_table.get_item(Key=cust_key)
+            cust_details = result.get("Item")
 
-             if cust_details is None:
+            if cust_details is None:
                  return {
                      "error": "Customer was not found",
                      "customer_id": customer_id,
                     }             
-             return cust_details
+            return cust_details
 
-         except ClientError as error:
+        except ClientError as error:
              return {
                 "error": "Unable to retrieve customer information.",
                 "details": str(error)
              }
 
 
-    # TODO: Implement list_customer_orders
+    # done: Implement list_customer_orders
     @tool
     def list_customer_orders(customer_id: str) -> dict:
         """
@@ -334,11 +334,34 @@ def build_inventory_agent() -> Agent:
 
         Returns:
             List of all orders with order_id, status, order_date, and amount
-        """
-        pass
+        """    
+        orders_table = dynamodb.Table(config.ORDERS_TABLE)
 
-    # TODO: Instantiate and return the Agent
-     return Agent(
+        try:
+             query_result = orders_table.query(
+               KeyConditionExpression=Key("customer_id").eq(customer_id)
+             )
+
+             customer_orders = query_result.get("Items", [])
+
+             return {
+               "customer_id": customer_id,
+               "orders": customer_orders,
+               "total_orders": len(customer_orders)
+              }
+
+        except ClientError as error:
+             return {
+                "error": "Could not retrieve the customer's orders.",
+                "details": str(error)
+             }
+
+        
+
+    # done: Instantiate and return the Agent
+
+
+    return Agent(
         model=model,
         system_prompt=system_prompt,
         tools=[check_order_status, get_customer_tier, list_customer_orders]
