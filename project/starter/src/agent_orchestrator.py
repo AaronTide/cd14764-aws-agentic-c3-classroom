@@ -380,13 +380,25 @@ def build_refund_agent() -> Agent:
     WorkflowState and applies the correct policy window per customer tier.
     """
 
-    # TODO: Create a BedrockModel
-    pass
+    # done: Create a BedrockModel
+    model = BedrockModel(model_id=config.WORKER_MODEL_ID, region_name=config.AWS_REGION, temperature=0.1)
 
-    # TODO: System prompt for the Refund Agent
-    pass
 
-    # TODO: Implement get_inventory_context
+    # done: System prompt for the Refund Agent
+    system_prompt = ( 
+        "You are a refund/return eligibility agent for NovaMart, an ecommerce platform. You are part of a multi-agent customer support system "
+        "Your job is to make refund/return decisions based on the customer tier and dates"
+        "Standard tier = 30 days, Premium tier = 60 days return window from order date"
+        "You have the following tools:"
+        "1) get_inventory_context - You MUST use this to check the inventory facts before determining eligibility"
+        "2) initiate_refund - use this to start a refund"
+
+    )
+
+    
+
+
+    # done: Implement get_inventory_context
     @tool
     def get_inventory_context(session_id: str) -> dict:
         """
@@ -398,9 +410,16 @@ def build_refund_agent() -> Agent:
         Returns:
             The inventory_agent field from WorkflowState, or empty dict if not yet set
         """
-        pass
+        state = _read_workflow_state(session_id)
 
-    # TODO: Implement initiate_refund
+        if not state:
+             
+            return {}
+        
+        return state.get('inventory_agent', {})
+
+
+    # done: Implement initiate_refund
     @tool
     def initiate_refund(customer_id: str, order_id: str, reason: str) -> dict:
         """
@@ -414,10 +433,58 @@ def build_refund_agent() -> Agent:
         Returns:
             Confirmation dict with return_reference number and instructions
         """
-        pass
+        orders_table = dynamodb.Table(config.ORDERS_TABLE)
 
-    # TODO: Instantiate and return the Agent
-    pass
+        try:
+            return_reference = "RET-" + uuid.uuid4().hex[:8].upper()
+
+            order_key = {
+               "customer_id": customer_id,
+               "order_id": order_id
+             }
+
+            update_result = orders_table.update_item(
+                Key=order_key,
+                UpdateExpression=(
+                   "SET #order_status = :new_status, "
+                   "return_reference = :reference, "
+                   "refund_reason = :refund_reason"
+                ),
+                ExpressionAttributeNames={
+                   "#order_status": "status"
+                 },
+                ExpressionAttributeValues={
+                   ":new_status": "RefundInitiated",
+                   ":reference": return_reference,
+                   ":refund_reason": reason
+                 },
+                ReturnValues="UPDATED_NEW"
+            )
+
+            return {
+                "status": "success",
+                "return_reference": return_reference,
+                "updated_attributes": update_result.get("Attributes", {}),
+                "message": (
+                    f"Refund initiated successfully. "
+                    f"Reference number: {return_reference}"
+                )
+             }
+
+        except ClientError as error:
+            return {
+               "status": "error",
+               "message": "Unable to initiate the refund.",
+               "details": str(error)
+              }
+
+    # done: Instantiate and return the Agent
+    return Agent(
+        model=model,
+        system_prompt=system_prompt,
+        tools=[get_inventory_context, initiate_refund]
+    )
+
 
 
 # ───────────────────────────────────────────────────────
@@ -433,32 +500,48 @@ def build_policy_agent() -> Agent:
     the combined results into a complete, grounded policy answer.
     """
 
-    # TODO: Build ReturnsPolicyRetrieverAgent
+    # done: Build ReturnsPolicyRetrieverAgent
     @tool
     def retrieve_returns_policy(query: str) -> str:
         """Retrieve relevant passages from the Returns Policy knowledge base."""
-        pass
+        return retrieve_from_knowledge_base(query, config.RETURNS_KB_ID)
+
 
     # Create the ReturnsPolicyRetrieverAgent with the tool above
-    pass
+    ReturnsPolicyRetrieverAgent = Agent(
+        model=BedrockModel(model_id=config.WORKER_MODEL_ID, region_name=config.AWS_REGION, temperature=0.0),
+        system_prompt="You are a Returns Policy Retriever agent for an ecommerce store. Your only job is to retrieve 'returns policy' related passages using retrieve_returns_policy tool",
+        tools=[retrieve_returns_policy]
+    )
 
-    # TODO: Build ShippingPolicyRetrieverAgent
+    # done: Build ShippingPolicyRetrieverAgent
     @tool
     def retrieve_shipping_policy(query: str) -> str:
         """Retrieve relevant passages from the Shipping Policy knowledge base."""
-        pass
+        return retrieve_from_knowledge_base(query, config.SHIPPING_KB_ID)
+
 
     # Create the ShippingPolicyRetrieverAgent with the tool above
-    pass
+    ShippingPolicyRetrieverAgent = Agent(
+        model=BedrockModel(model_id=config.WORKER_MODEL_ID, region_name=config.AWS_REGION, temperature=0.0),
+        system_prompt="You are a Shipping Policy Retriever agent for an ecommerce store. Your only job is to retrieve 'shipping policy' related passages using retrieve_shipping_policy tool",
+        tools=[retrieve_shipping_policy]
+    )
 
-    # TODO: Build WarrantyPolicyRetrieverAgent
+    # done: Build WarrantyPolicyRetrieverAgent
     @tool
     def retrieve_warranty_policy(query: str) -> str:
         """Retrieve relevant passages from the Warranty Policy knowledge base."""
-        pass
+        return retrieve_from_knowledge_base(query, config.WARRANTY_KB_ID)
+   
 
     # Create the WarrantyPolicyRetrieverAgent with the tool above
-    pass
+    WarrantyPolicyRetrieverAgent = Agent(
+        model=BedrockModel(model_id=config.WORKER_MODEL_ID, region_name=config.AWS_REGION, temperature=0.0),
+        system_prompt="You are a Warranty Policy Retriever agent for an ecommerce store. Your only job is to retrieve 'warranty policy' related passages using retrieve_warranty_policy tool",
+        tools=[retrieve_warranty_policy]
+    )
+
 
     # TODO: Implement search_all_policies - parallel RAG retrieval tool
     @tool
@@ -475,8 +558,13 @@ def build_policy_agent() -> Agent:
         Returns:
             Combined policy passages from all three knowledge bases
         """
-        # Build a dict mapping domain names to their retriever agents
+        # done: Build a dict mapping domain names to their retriever agents
         # e.g. {'Returns': returns_retriever, 'Shipping': shipping_retriever, ...}
+        retrievers = {
+            'Returns': ReturnsPolicyRetrieverAgent,
+            'Shipping': ShippingPolicyRetrieverAgent,
+            'Warranty': WarrantyPolicyRetrieverAgent
+        }
 
         # ── Trace: show parallel KB dispatch to learners ──────────────────
         trace.kb_start({
@@ -499,27 +587,53 @@ def build_policy_agent() -> Agent:
             Results are returned as values and printed cleanly and
             sequentially by trace.kb_result() after all futures join.
             """
-            pass
+            result_text = agent(query)
+            return domain, str(result_text)
 
-        # Use ThreadPoolExecutor to run all three retrievers in parallel
-        # Collect results into a dict: {'Returns': '...', 'Shipping': '...', ...}
+                       #            Use ThreadPoolExecutor to run all three retrievers in parallel
+                        # Collect results into a dict: {'Returns': '...', 'Shipping': '...', ...}
+        results = {}
 
+        with ThreadPoolExecutor(max_workers=3) as pool:
+           task_mapping = {}
+
+           for source, agent in retrievers.items():
+                 task = pool.submit(_run_retriever, source, agent, query)
+                 task_mapping[task] = source
+
+           for completed_task in as_completed(task_mapping):
+                 source_name, retrieved_data = completed_task.result()
+                 results[source_name] = retrieved_data
+
+        
         # ── Trace: all KBs responded - print each result sequentially ─────
-        # trace.kb_done(len(retrievers))
-        # for domain in ['Returns', 'Shipping', 'Warranty']:
-        #     trace.kb_result(domain, results.get(domain, '[No results]'))
+        trace.kb_done(len(retrievers))
+        for domain in ['Returns', 'Shipping', 'Warranty']:
+            trace.kb_result(domain, results.get(domain, '[No results]'))
 
         # Combine results from all three domains and return
-        pass
+        return (
+                    f"Returns Policy: \n{results.get('Returns', '[No results]')}\n\n"
+                    f"Shipping Policy: \n{results.get('Shipping', '[No results]')}\n\n"
+                    f"Warranty Policy\n{results.get('Warranty', '[No results]')}"
+                )
 
-    # TODO: Create a BedrockModel for the PolicyAgent coordinator
-    pass
+    # done: Create a BedrockModel for the PolicyAgent coordinator
+    PolicyAgent = BedrockModel(model_id=config.WORKER_MODEL_ID, region_name=config.AWS_REGION, temperature=0.2)
 
-    # TODO: System prompt for PolicyAgent coordinator
-    pass
+    # TODO : System prompt for PolicyAgent coordinator
+    system_prompt = (
+            "You are a Policy Corodinator agent for Novamart, an ecommerce platform." 
+            "To answer a query, use the tool search_all_policies to first gather relevant passages from 3 different knowledge bases (returns, shipping and warranty) "
+            "Then, you merge the retrived passages and rank them by how relevant they are to the user's query."
+        )
 
-    # TODO: Instantiate and return the PolicyAgent coordinator
-    pass
+    # done: Instantiate and return the PolicyAgent coordinator
+    return Agent(
+            model=PolicyAgent,
+            system_prompt=system_prompt,
+            tools=[search_all_policies]
+        )
 
 
 # ───────────────────────────────────────────────────────
