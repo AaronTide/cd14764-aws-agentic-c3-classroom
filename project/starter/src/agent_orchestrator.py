@@ -1112,20 +1112,30 @@ def deploy_to_agentcore_runtime(
     agentcore_cli.stage_runtime_code()
 
     # TODO: Configure and deploy the runtime with the AgentCore CLI
-    # 1. Build the runtime environment variables dict `runtime_env` with:
+    # DONE: 1. Build the runtime environment variables dict `runtime_env` with:
     #      AWS_REGION, PROJECT_NAME (config.AWS_REGION / config.PROJECT_NAME),
     #      RETURNS_KB_ID, SHIPPING_KB_ID, WARRANTY_KB_ID (from config),
     #      AGENT_LOG_GROUP (config.AGENT_LOG_GROUP), and the guardrail
     #      (GUARDRAIL_ID = guardrail_id, GUARDRAIL_VERSION = guardrail_version)
-    # 2. Write the runtime settings to agentcore/agentcore.json with
-    #      agentcore_cli.configure_runtime(env_vars=runtime_env,
-    #                                      network_mode='PUBLIC',
-    #                                      protocol='HTTP',
-    #                                      execution_role_arn=config.AGENTCORE_ROLE_ARN)
-    # 3. Deploy:  agentcore_cli.deploy()        (runs `agentcore deploy -y`)
-    # 4. Read the ARN the CLI recorded:
-    #      runtime_arn = agentcore_cli.deployed_runtime_arn()
-    runtime_arn = None
+    
+    runtime_env = {'AWS_REGION': config.AWS_REGION,'PROJECT_NAME': config.PROJECT_NAME, 'RETURNS_KB_ID': config.RETURNS_KB_ID,
+        'SHIPPING_KB_ID': config.SHIPPING_KB_ID,'WARRANTY_KB_ID': config.WARRANTY_KB_ID,'AGENT_LOG_GROUP': config.AGENT_LOG_GROUP,
+        'GUARDRAIL_ID': guardrail_id,'GUARDRAIL_VERSION': guardrail_version, }  
+
+
+    
+    # DONE 2. Write the runtime settings to agentcore/agentcore.json with
+    
+    agentcore_cli.configure_runtime(env_vars=runtime_env, network_mode='PUBLIC', protocol='HTTP', execution_role_arn=config.AGENTCORE_ROLE_ARN)
+                                         
+    # DONE 3. Deploy:  (runs `agentcore deploy -y`)
+    
+    agentcore_cli.deploy()        
+    
+    # DONE 4. Read the ARN the CLI recorded:
+    
+    runtime_arn = agentcore_cli.deployed_runtime_arn()
+    # runtime_arn = None
 
     if not runtime_arn:
         raise NotImplementedError("deploy_to_agentcore_runtime: AgentCore CLI deployment not implemented")
