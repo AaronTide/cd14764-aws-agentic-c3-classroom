@@ -543,7 +543,7 @@ def build_policy_agent() -> Agent:
     )
 
 
-    # TODO: Implement search_all_policies - parallel RAG retrieval tool
+    # done: Implement search_all_policies - parallel RAG retrieval tool
     @tool
     def search_all_policies(query: str) -> str:
         """
@@ -1022,8 +1022,39 @@ def create_guardrail() -> tuple[str, str]:
     # bedrock_client.create_guardrail_version(guardrailIdentifier=...)
     # and return (guardrail_id, guardrail_version).
 
-    pass
-
+    response = bedrock_client.create_guardrail(
+        name=config.GUARDRAIL_NAME,
+        description="Guardrails for NovaMart's customer support's input and output",
+        contentPolicyConfig={'filtersConfig': [ {'type': 'SEXUAL', 'inputStrength': 'HIGH', 'outputStrength': 'HIGH'},
+                {'type': 'VIOLENCE', 'inputStrength': 'HIGH', 'outputStrength': 'HIGH'},
+                {'type': 'HATE', 'inputStrength': 'HIGH', 'outputStrength': 'HIGH'},
+                {'type': 'INSULTS', 'inputStrength': 'MEDIUM', 'outputStrength': 'MEDIUM'}, {'type': 'MISCONDUCT', 'inputStrength': 'MEDIUM', 'outputStrength': 'MEDIUM'}, ]},
+          sensitiveInformationPolicyConfig={
+            'piiEntitiesConfig': [ {'type': 'CREDIT_DEBIT_CARD_NUMBER', 'action': 'BLOCK'},
+                {'type': 'US_SOCIAL_SECURITY_NUMBER', 'action': 'BLOCK'},
+                {'type': 'EMAIL', 'action': 'ANONYMIZE'},
+                {'type': 'PHONE', 'action': 'ANONYMIZE'},]},
+          topicPolicyConfig={
+            'topicsConfig': [
+                {
+                    'name': 'CompetitorDiscussions',
+                    'definition': 'Comparing NovaMart's pricing and products to other stores',
+                    'examples': ['Your competitor's product is better quality than this', 'How is this better than buying from Amazon?', 'I got a better deal from Amazon'],
+                    'type': 'DENY'
+                },
+                {
+                    'name': 'PricingNegotiations',
+                    'definition': 'haggling / changing an advertised price, excluding arithmetic using an already-specified price and discount.',
+                    'examples': ['This product should be sold at lower prices', 'This is too expensive, give me a bigger discount here','Give me 70% discount because its holiday season'],
+                    'type': 'DENY'
+                },
+                {
+                    'name': 'LegalThreats',
+                    'definition': 'Threats about taking legal action, like sueing, reporting',
+                    'examples': ['My lawyer will take action against your store', 'I will report this store', 'I should sue you for giving low quality products!'],
+                    'type': 'DENY'
+                }
+            ],
 
 def deploy_to_agentcore_runtime(
     orchestrator_agent: Agent,
