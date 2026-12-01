@@ -621,7 +621,7 @@ def build_policy_agent() -> Agent:
     # done: Create a BedrockModel for the PolicyAgent coordinator
     PolicyAgent = BedrockModel(model_id=config.WORKER_MODEL_ID, region_name=config.AWS_REGION, temperature=0.2)
 
-    # TODO : System prompt for PolicyAgent coordinator
+    # done: System prompt for PolicyAgent coordinator
     system_prompt = (
             "You are a Policy Corodinator agent for Novamart, an ecommerce platform." 
             "To answer a query, use the tool search_all_policies to first gather relevant passages from 3 different knowledge bases (returns, shipping and warranty) "
@@ -648,13 +648,17 @@ def build_communication_agent() -> Agent:
     and composing a coherent, empathetic response.
     """
 
-    # TODO: Create a BedrockModel
-    pass
+    # done: Create a BedrockModel
+    model = BedrockModel(model_id=config.WORKER_MODEL_ID, region_name=config.AWS_REGION, temperature=0.3)
 
-    # TODO: System prompt for the Communication Agent
-    pass
+    # done: System prompt for the Communication Agent
+    system_prompt = (
+            "You are the Communication Agent for NovaMart, an ecommerce platform. You are part of a multi-agent customer support system."
+            "Your job is to first access all the findings from the previous agents using the get_full_workflow_context tool"
+            "and then write a professional and friendly response to the customer using the gathered information"
+        )
 
-    # TODO: Implement get_full_workflow_context
+    # done: Implement get_full_workflow_context
     @tool
     def get_full_workflow_context(session_id: str) -> dict:
         """
@@ -666,10 +670,11 @@ def build_communication_agent() -> Agent:
         Returns:
             Full WorkflowState dict (inventory_agent, policy_agent, refund_agent)
         """
-        pass
+        state = _read_workflow_state(session_id)
+        return state or {}
 
-    # TODO: Instantiate and return the Agent
-    pass
+    # done: Instantiate and return the Agent
+    return Agent(model=model, system_prompt=system_prompt, tools=[get_full_workflow_context])
 
 
 # ───────────────────────────────────────────────────────
@@ -686,13 +691,24 @@ def build_orchestrator_agent(
     Build the Orchestrator Agent that routes requests and manages WorkflowState.
     """
 
-    # TODO: Create a BedrockModel using the ORCHESTRATOR model
-    pass
+    # done: Create a BedrockModel using the ORCHESTRATOR model
+    model = BedrockModel( model_id=config.ORCHESTRATOR_MODEL_ID, region_name=config.AWS_REGION,temperature=0.0
+        )
 
-    # TODO: System prompt for the Orchestrator
+    # done: System prompt for the Orchestrator
     # For arithmetic, skip Inventory, Policy and Refund, but still call
     # CommunicationAgent last. Round currency only after the full calculation.
-    pass
+    system_prompt = (
+            "You are the Orchestrator agent for a multi-agent customer support system for NovaMart, an ecommerce platform "
+            "Your job is to initialise the session and route user queries to the appropriate specialist agents."
+            "Here are the rules you must follow:"
+            "1) you MUST call the 'initialize_session' tool first on every user request"
+            "2) For general policy related questions, call the tool route_to_policy_agent "
+            "3) for 'order status/returns/refunds' related questions, call route_to_inventory_agent to get inventory facts and then route_to_refund_agent for refund eligibility check "
+            "4) for arithmentic questions, calculate the answer and round the currency only after the full calculation. Then call route_to_communication_agent"
+            "5) for account-related questions (like 'what is my customer tier' etc), call route_to_inventory_agent, NEVER call route_to_policy_agent for this"
+            "6) ALL requests must ALWAYS call route_to_communication_agent as the last step to compose the user-facing response"
+    )
 
     # Each routing tool follows the same pattern:
     #   1. read the current WorkflowState  (_read_workflow_state)
@@ -701,8 +717,13 @@ def build_orchestrator_agent(
     #      (_update_workflow_state(session_id, {'<column>': text}, expected_version))
     # The terminal trace UI can show each step: call trace.step_start('inventory_agent')
     # before the worker runs and trace.step_done('inventory_agent', old_version) after.
+    
 
-    # TODO: Implement route_to_inventory_agent
+
+
+
+
+    # done: Implement route_to_inventory_agent
     @tool
     def route_to_inventory_agent(session_id: str, customer_id: str, request: str) -> str:
         """
@@ -717,9 +738,31 @@ def build_orchestrator_agent(
         Returns:
             Inventory facts retrieved by the InventoryAgent
         """
-        pass
+       
+        workflow_state = _read_workflow_state(session_id)
 
-    # TODO: Implement route_to_policy_agent
+        current_version = 0
+        if workflow_state is not None:
+          current_version = int(workflow_state["version"])
+
+        agent_name = "inventory_agent"
+        trace.step_start(agent_name)
+
+        result = inventory_agent(f"Customer ID: {customer_id}, Request: {request}")
+        result_text = str(result)
+
+        _update_workflow_state(
+         session_id,
+         {agent_name: result_text},
+           current_version
+         )
+
+        trace.step_done(agent_name, current_version)
+
+        return result_text
+
+
+    # done: Implement route_to_policy_agent
     @tool
     def route_to_policy_agent(session_id: str, request: str) -> str:
         """
@@ -733,9 +776,29 @@ def build_orchestrator_agent(
         Returns:
             Policy information retrieved and synthesized by PolicyAgent
         """
-        pass
+        workflow_state = _read_workflow_state(session_id)
 
-    # TODO: Implement route_to_refund_agent
+        current_version = 0
+        if workflow_state is not None:
+          current_version = int(workflow_state["version"])
+
+        agent_name = "policy_agent"
+        trace.step_start(agent_name)
+
+        result = policy_agent(request)
+        result_text = str(result)
+
+        _update_workflow_state(
+         session_id,
+         {agent_name: result_text},
+           current_version
+         )
+
+        trace.step_done(agent_name, current_version)
+
+        return result_text        
+
+    # done: Implement route_to_refund_agent
     @tool
     def route_to_refund_agent(session_id: str, customer_id: str, request: str) -> str:
         """
@@ -750,9 +813,27 @@ def build_orchestrator_agent(
         Returns:
             Refund decision from the RefundAgent
         """
-        pass
+        workflow_state = _read_workflow_state(session_id)
+        
+        current_version = 0
+        if workflow_state is not None:
+            current_version = int(workflow_state["version"])
+        
+        agent_name = "refund_agent"
+        trace.step_start(agent_name)
+        
+        result = refund_agent(f"Customer ID: {customer_id}, Request: {request}, Session ID: {session_id}")
+        result_text = str(result)
+        
+        _update_workflow_state(
+                 session_id,
+                 {agent_name: result_text},
+                   current_version)
+        
+        trace.step_done(agent_name, current_version)
+        return result_text  
 
-    # TODO: Implement route_to_communication_agent
+    # done: Implement route_to_communication_agent
     @tool
     def route_to_communication_agent(session_id: str, customer_id: str,
                                      original_request: str) -> str:
@@ -768,9 +849,29 @@ def build_orchestrator_agent(
         Returns:
             Final customer-facing response drafted by CommunicationAgent
         """
-        pass
+        workflow_state = _read_workflow_state(session_id)
 
-    # TODO: Implement initialize_session
+        current_version = 0
+        if workflow_state is not None:
+          current_version = int(workflow_state["version"])
+
+        agent_name = "communication_agent"
+        trace.step_start(agent_name)
+
+        result = communication_agent(f"Session ID: {session_id}, Customer ID: {customer_id}, Original Request: {original_request}")
+        result_text = str(result)
+
+        _update_workflow_state(
+         session_id,
+         {agent_name: result_text},
+           current_version
+         )
+
+        trace.step_done(agent_name, current_version)
+
+        return result_text
+
+    # done: Implement initialize_session
     @tool
     def initialize_session(session_id: str, customer_id: str) -> str:
         """
@@ -784,10 +885,17 @@ def build_orchestrator_agent(
         Returns:
             Confirmation that the session was initialized
         """
-        pass
+        try:
+            _create_workflow_state(session_id, customer_id)
+            return f"Initialised Session ID: {session_id} for Customer ID: {customer_id}."
+        except Exception:
+            return f"Session ID: {session_id} already exists."
 
-    # TODO: Instantiate and return the OrchestratorAgent
-    pass
+    # done: Instantiate and return the OrchestratorAgent
+    return Agent(model=model, system_prompt=system_prompt,
+            tools=[
+                initialize_session, route_to_policy_agent,
+                route_to_inventory_agent, route_to_refund_agent, route_to_communication_agent ])  
 
 
 # ═══════════════════════════════════════════════════════
