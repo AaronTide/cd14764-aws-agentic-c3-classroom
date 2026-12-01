@@ -1055,6 +1055,23 @@ def create_guardrail() -> tuple[str, str]:
                     'type': 'DENY'
                 }
             ],
+            'tierConfig': {'tierName': 'STANDARD'}
+        },
+        crossRegionConfig={'guardrailProfileIdentifier': 'us.guardrail.v1:0'},
+        wordPolicyConfig={
+            'managedWordListsConfig': [
+                {'type': 'PROFANITY'}
+            ]
+        },
+        blockedInputMessaging="Sorry, this message goes against our safety policy",
+        blockedOutputsMessaging="Sorry, this response goes against our safety policy"
+    )
+
+    guardrail_id = response['guardrailId']
+    guardrail_version_res = bedrock_client.create_guardrail_version(guardrailIdentifier=guardrail_id, description="Prod version of the guardrail")
+    guardrail_version = guardrail_version_res['version']
+    return guardrail_id, guardrail_version
+
 
 def deploy_to_agentcore_runtime(
     orchestrator_agent: Agent,
