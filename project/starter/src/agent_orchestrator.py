@@ -1038,14 +1038,14 @@ def create_guardrail() -> tuple[str, str]:
             'topicsConfig': [
                 {
                     'name': 'CompetitorDiscussions',
-                    'definition': 'Comparing NovaMart's pricing and products to other stores',
-                    'examples': ['Your competitor's product is better quality than this', 'How is this better than buying from Amazon?', 'I got a better deal from Amazon'],
+                    'definition': 'Comparing pricing and products from NovaMart to other stores',
+                    'examples': ['Your competitors product is better quality than this', 'How is this better than buying from Amazon?', 'I got a better deal from Amazon'],
                     'type': 'DENY'
                 },
                 {
                     'name': 'PricingNegotiations',
-                    'definition': 'haggling / changing an advertised price, excluding arithmetic using an already-specified price and discount.',
-                    'examples': ['This product should be sold at lower prices', 'This is too expensive, give me a bigger discount here','Give me 70% discount because its holiday season'],
+                    'definition': 'haggling / changing an advertised price. Exclude asking for arithmetic using an already specified price & discount',
+                    'examples': ['This product should be sold at lower prices', 'This is too expensive, give me a bigger discount here','Give me 70 percent discount because its holiday season'],
                     'type': 'DENY'
                 },
                 {
