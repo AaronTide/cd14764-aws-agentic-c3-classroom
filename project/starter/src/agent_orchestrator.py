@@ -508,7 +508,7 @@ def build_policy_agent() -> Agent:
 
 
     # Create the ReturnsPolicyRetrieverAgent with the tool above
-    ReturnsPolicyRetrieverAgent = Agent(
+    returns_retriever = Agent(
         model=BedrockModel(model_id=config.WORKER_MODEL_ID, region_name=config.AWS_REGION, temperature=0.0),
         system_prompt="You are a Returns Policy Retriever agent for an ecommerce store. Your only job is to retrieve 'returns policy' related passages using retrieve_returns_policy tool",
         tools=[retrieve_returns_policy]
@@ -561,7 +561,7 @@ def build_policy_agent() -> Agent:
         # done: Build a dict mapping domain names to their retriever agents
         # e.g. {'Returns': returns_retriever, 'Shipping': shipping_retriever, ...}
         retrievers = {
-            'Returns': ReturnsPolicyRetrieverAgent,
+            'Returns': returns_retriever,
             'Shipping': ShippingPolicyRetrieverAgent,
             'Warranty': WarrantyPolicyRetrieverAgent
         }
