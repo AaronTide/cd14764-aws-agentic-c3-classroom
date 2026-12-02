@@ -504,7 +504,7 @@ def build_policy_agent() -> Agent:
     @tool
     def retrieve_returns_policy(query: str) -> str:
         """Retrieve relevant passages from the Returns Policy knowledge base."""
-        return retrieve_from_knowledge_base(query, config.RETURNS_KB_ID)
+        return retrieve_from_knowledge_base(config.RETURNS_KB_ID, query)
 
 
     # Create the ReturnsPolicyRetrieverAgent with the tool above
@@ -518,7 +518,7 @@ def build_policy_agent() -> Agent:
     @tool
     def retrieve_shipping_policy(query: str) -> str:
         """Retrieve relevant passages from the Shipping Policy knowledge base."""
-        return retrieve_from_knowledge_base(query, config.SHIPPING_KB_ID)
+        return retrieve_from_knowledge_base(config.SHIPPING_KB_ID, query)
 
 
     # Create the ShippingPolicyRetrieverAgent with the tool above
@@ -532,7 +532,7 @@ def build_policy_agent() -> Agent:
     @tool
     def retrieve_warranty_policy(query: str) -> str:
         """Retrieve relevant passages from the Warranty Policy knowledge base."""
-        return retrieve_from_knowledge_base(query, config.WARRANTY_KB_ID)
+        return retrieve_from_knowledge_base(config.WARRANTY_KB_ID, query)
    
 
     # Create the WarrantyPolicyRetrieverAgent with the tool above
