@@ -831,3 +831,404 @@ Is there anything else I can help you with?
   https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#xray:service-map/map
   Submission step: take a screenshot showing the full NovaMart-Orchestrator → worker-agent call chain.
 (venv)  student$ ^C
+
+
+
+
+# FINAl:
+
+
+Session: 8b67e896 | Customer: CUST-002
+Query: Can you please tell me the return and shipping policy for premium customers?
+I'll help you with information about the return and shipping policy for premium customers. Let me initialize the session and retrieve that information for you.
+Tool #5: initialize_session
+
+Tool #6: route_to_policy_agent
+
+  ────────────────────────────────────────────────────────────────────
+  [ STEP 04 ]  POLICY AGENT
+             Role  : Multi-Agent RAG -- parallel KB retrieval + synthesis
+             Model : us.anthropic.claude-sonnet-4-5-20250929-v1:0
+  ────────────────────────────────────────────────────────────────────
+
+Tool #1: search_all_policies
+    [PARALLEL RETRIEVAL - START]  Spawning 3 sub-agents concurrently via ThreadPoolExecutor
+    ──────────────────────────────────────────────────────
+    +-- [SUB-AGENT 01]  ReturnsRetriever   KB-ID: JILEORQ8FW
+    +-- [SUB-AGENT 02]  ShippingRetriever  KB-ID: UIVXLTZWQD
+    +-- [SUB-AGENT 03]  WarrantyRetriever  KB-ID: PBP8ZENXO7
+    Retrieving in parallel... (sub-agent output suppressed - clean results printed sequentially after [END])
+
+Tool #1: retrieve_shipping_policy
+
+Tool #1: retrieve_returns_policy
+
+Tool #2: retrieve_shipping_policy
+
+Tool #1: retrieve_warranty_policy
+BasedBased on the returns policy information, here's what applies to **Premium customers**:
+
+## Premium CustomerBased on the shipping policy information, here are the **Return and Shipping on the warranty policy information, here's what applies to **Premium Customers**:
+
+## Benefits
+
+**Return Policy:**
+- **Extended 60-day return window** (compared to  Policies for Premium Customers**:
+
+## **Premium Customer Benefits**
+
+###30 days for standard customers)
+- Same return process: Log in to Return Policy for Premium Customers
+- **Extended 60-day return window** (compared to  **How to Become a Premium Customer:**
+- Spend $500+ in a calendar year, OR
+- Place 20+ orders in a calendar year your account, select the item from Order History, start the return, print the prepaid shipping30 days for Standard customers)
+
+## Shipping Policy for Premium Customers
+- **Free expedited shipping on all orders**
+
+## Additional Premium Customer Benefits
+- **3-year
+- Automatic upgrade with email notification when threshold is met
+
+---
+
+## **Shipping Policy for Premium Customers:** label, and drop off at an authorized carrier location
+- Refunds processed within 5-7 business days of receiving the return
+
+**Shipping Policy:**
+- ** warranty on electronics** (compared to 1-year for Standard customers)
+- **Priority customer support** with response within 4 hours
+- Early access to sales and new product launches
+- Dedicated account manager for orders over
+
+✅ **Free expedited shipping on ALL orders** (normally $9.99)
+- Expedited delivery: 2-3 business daysFree expedited shipping on all orders**
+
+**Additional $500
+
+## How to Become a Premium Customer
+You're automatically upgraded to Premium tier when you:
+- Spend $500+ in Premium Benefits:**
+- 3-year warranty on electronics (vs. 1-year for standard)
+- No minimum purchase required
+
+**Order Processing:**
+- Orders placed before 2:00 PM EST: a calendar year, OR
+- Place 20+ orders in a calendar year
+
+Your tier status is evaluated on a rolling 12-month basis, and you'll receive an email notification upon upgrade.
+- Priority customer support with response within 4 hours
+- Early access to sales and new product launches
+- Dedicated account manager for orders over $500
+
+**How to Qualify processed same day
+- Orders placed after 2:00 PM EST or on weekends: processed next business day
+
+**Tracking:**
+- Tracking number emailed within 24 hours of shipment for Premium Tier:**
+- Spend $500+ in a calendar year, OR
+- Place 20+ orders in a calendar year
+- Automatic
+
+---
+
+## **Return Policy for Premium Customers:**
+
+✅ **Extended 60-day return window** (vs.  upgrade with email notification when threshold is met
+
+For return assistance, you can contact: support@novamart.example.com | 1-800-NOVA-45630 days for standard customers)
+
+---
+
+## **Additional Premium Benefits:**
+
+- **3-year warranty** on electronics (vs. 1-year for standard)
+- **Priority customer support** with response within 4 hours (vs. 24-48 hours)
+- **Early access** to sales and new product launches
+- **Dedicated account manager** for orders over $500
+
+**Note:** Premium tier status is evaluated on a rolling 12-month basis. If you fall below the threshold for 12 consecutive months, you'll receive 30 days notice before moving back to Standard tier.    ──────────────────────────────────────────────────────
+    [PARALLEL RETRIEVAL - END]  All 3 KBs responded  Elapsed: 6.8s
+
+    [SUB-AGENT 01]  ReturnsRetriever   KB: JILEORQ8FW
+      | Based on the returns policy information, here's what applies to **Premium customers**:
+      | ## Premium Customer Benefits
+      | **Return Policy:**
+      | - **Extended 60-day return window** (compared to 30 days for standard customers)
+      | - Same return process: Log in to your account, select the item from Order History, start the return, print the prepaid shipping label, and drop off at an authorized carrier location
+      | - Refunds processed within 5-7 business days of receiving the return
+      | **Shipping Policy:**
+      | - **Free expedited shipping on all orders**
+      | **Additional Premium Benefits:**
+      | - 3-year warranty on electronics (vs. 1-year for standard)
+      | - Priority customer support with response within 4 hours
+      | - Early access to sales and new product launches
+      | - Dedicated account manager for orders over $500
+      | **How to Qualify for Premium Tier:**
+      | - Spend $500+ in a calendar year, OR
+      | - Place 20+ orders in a calendar year
+      | - Automatic upgrade with email notification when threshold is met
+      | For return assistance, you can contact: support@novamart.example.com | 1-800-NOVA-456
+
+    [SUB-AGENT 02]  ShippingRetriever  KB: UIVXLTZWQD
+      | Based on the shipping policy information, here are the **Return and Shipping Policies for Premium Customers**:
+      | ## **Premium Customer Benefits**
+      | ### **How to Become a Premium Customer:**
+      | - Spend $500+ in a calendar year, OR
+      | - Place 20+ orders in a calendar year
+      | - Automatic upgrade with email notification when threshold is met
+      | ---
+      | ## **Shipping Policy for Premium Customers:**
+      | ✅ **Free expedited shipping on ALL orders** (normally $9.99)
+      | - Expedited delivery: 2-3 business days
+      | - No minimum purchase required
+      | **Order Processing:**
+      | - Orders placed before 2:00 PM EST: processed same day
+      | - Orders placed after 2:00 PM EST or on weekends: processed next business day
+      | **Tracking:**
+      | - Tracking number emailed within 24 hours of shipment
+      | ---
+      | ## **Return Policy for Premium Customers:**
+      | ✅ **Extended 60-day return window** (vs. 30 days for standard customers)
+      | ---
+      | ## **Additional Premium Benefits:**
+      | - **3-year warranty** on electronics (vs. 1-year for standard)
+      | - **Priority customer support** with response within 4 hours (vs. 24-48 hours)
+      | - **Early access** to sales and new product launches
+      | - **Dedicated account manager** for orders over $500
+      | **Note:** Premium tier status is evaluated on a rolling 12-month basis. If you fall below the threshold for 12 consecutive months, you'll receive 30 days notice before moving back to Standard tier.
+
+    [SUB-AGENT 03]  WarrantyRetriever  KB: PBP8ZENXO7
+      | Based on the warranty policy information, here's what applies to **Premium Customers**:
+      | ## Return Policy for Premium Customers
+      | - **Extended 60-day return window** (compared to 30 days for Standard customers)
+      | ## Shipping Policy for Premium Customers
+      | - **Free expedited shipping on all orders**
+      | ## Additional Premium Customer Benefits
+      | - **3-year warranty on electronics** (compared to 1-year for Standard customers)
+      | - **Priority customer support** with response within 4 hours
+      | - Early access to sales and new product launches
+      | - Dedicated account manager for orders over $500
+      | ## How to Become a Premium Customer
+      | You're automatically upgraded to Premium tier when you:
+      | - Spend $500+ in a calendar year, OR
+      | - Place 20+ orders in a calendar year
+      | Your tier status is evaluated on a rolling 12-month basis, and you'll receive an email notification upon upgrade.
+Based on the policy information retrieved, here's a comprehensive overview of the **Return and Shipping Policies for Premium Customers** at Novamart:
+
+---
+
+## **Premium Customer Benefits**
+
+### **Return Policy:**
+- ✅ **Extended 60-day return window** (compared to 30 days for standard customers)
+- Same easy return process: Log in to your account, select the item from Order History, initiate the return, print the prepaid shipping label, and drop off at an authorized carrier location
+- Refunds processed within 5-7 business days of receiving the return
+
+### **Shipping Policy:**
+- ✅ **Free expedited shipping on ALL orders** (no minimum purchase required)
+- Expedited delivery: 2-3 business days
+- Orders placed before 2:00 PM EST: processed same day
+- Orders placed after 2:00 PM EST or on weekends: processed next business day
+- Tracking number emailed within 24 hours of shipment
+
+---
+
+## **Additional Premium Benefits:**
+- **3-year warranty** on electronics (vs. 1-year for standard customers)
+- **Priority customer support** with response within 4 hours
+- **Early access** to sales and new product launches
+- **Dedicated account manager** for orders over $500
+
+---
+
+## **How to Qualify for Premium Tier:**
+You're automatically upgraded when you:
+- Spend $500+ in a calendar year, OR
+- Place 20+ orders in a calendar year
+
+You'll receive an email notification when you reach the threshold. Premium status is evaluated on a rolling 12-month basis.
+
+---
+
+**Need Help?** Contact {EMAIL} | {PHONE}             Status : [COMPLETE]  Elapsed: 13.5s  (LLM may still stream final text below)
+             State  : DynamoDB[policy_agent]  version 0 -> 1
+Now let me compose the final customer response:
+Tool #7: route_to_communication_agent
+
+  ────────────────────────────────────────────────────────────────────
+  [ STEP 05 ]  COMMUNICATION AGENT
+             Role  : Compose the final customer-facing response
+             Model : us.anthropic.claude-sonnet-4-5-20250929-v1:0
+  ────────────────────────────────────────────────────────────────────
+
+Tool #2: get_full_workflow_context
+Dear Valued Customer,
+
+Thank you for reaching out to NovaMart! I'm happy to provide you with detailed information about our return and shipping policies for Premium customers.
+
+---
+
+## **Premium Customer Benefits**
+
+As a Premium member, you enjoy exclusive perks that enhance your shopping experience:
+
+### **Return Policy:**
+- ✅ **Extended 60-day return window** (compared to 30 days for standard customers)
+- Easy return process: Simply log in to your account, select the item from your Order History, initiate the return, print the prepaid shipping label, and drop it off at any authorized carrier location
+- Refunds are processed within 5-7 business days of receiving your return
+
+### **Shipping Policy:**
+- ✅ **Free expedited shipping on ALL orders** (no minimum purchase required!)
+- Expedited delivery: 2-3 business days
+- Orders placed before 2:00 PM EST: processed same day
+- Orders placed after 2:00 PM EST or on weekends: processed next business day
+- Tracking number emailed within 24 hours of shipment
+
+---
+
+## **Additional Premium Benefits:**
+- **3-year warranty** on electronics (vs. 1-year for standard customers)
+- **Priority customer support** with response within 4 hours
+- **Early access** to sales and new product launches
+- **Dedicated account manager** for orders over $500
+
+---
+
+## **How to Qualify for Premium Tier:**
+You're automatically upgraded when you:
+- Spend $500+ in a calendar year, OR
+- Place 20+ orders in a calendar year
+
+You'll receive an email notification when you reach the threshold. Premium status is evaluated on a rolling 12-month basis.
+
+---
+
+If you have any other questions or need assistance with an order, please don't hesitate to reach out. We're here to help!
+
+Best regards,  
+**NovaMart Customer Support Team**
+
+---
+*Session ID: 8b67e896*             Status : [COMPLETE]  Elapsed: 6.6s  (LLM may still stream final text below)
+             State  : DynamoDB[communication_agent]  version 1 -> 2
+Perfect! Here's the comprehensive information about **Return and Shipping Policies for Premium Customers**:
+
+## **Return Policy:**
+- ✅ **60-day return window** (vs. 30 days for standard customers)
+- Easy process: Log in → Select item → Initiate return → Print prepaid label → Drop off
+- Refunds processed within 5-7 business days
+
+## **Shipping Policy:**
+- ✅ **Free expedited shipping on ALL orders** (no minimum required)
+- **2-3 business day delivery**
+- Orders before 2:00 PM EST: Same-day processing
+- Orders after 2:00 PM EST or weekends: Next-day processing
+- Tracking number emailed within 24 hours
+
+## **Additional Premium Benefits:**
+- 3-year warranty on electronics
+- Priority support (4-hour response time)
+- Early access to sales and new products
+- Dedicated account manager for orders over $500
+
+Is there anything else you'd like to know about our policies?Response: Perfect! Here's the comprehensive information about **Return and Shipping Policies for Premium Customers**:
+
+## **Return Policy:**
+- ✅ **60-day return window** (vs. 30 days for standard customers)
+- Easy process: Log in → Select item → Initiate return → Print prepaid label → Drop off
+- Refunds processed within 5-7 business days
+
+## **Shipping Policy:**
+- ✅ **Free expedited shipping on ALL orders** (no minimum required)
+- **2-3 business day delivery**
+- Orders before 2:00 PM EST: Same-day processing
+- Orders after 2:00 PM EST or weekends: Next-day processing
+- Tracking number emailed within 24 hours
+
+## **Additional Premium Benefits:**
+- 3-year warranty on electronics
+- Priority support (4-hour response time)
+- Early access to sales and new products
+- Dedicated account manager for orders over $500
+
+Is there anything else you'd like to know about our policies?
+
+
+  X-Ray trace 1-6b1122f3-a6ad9da2b1206ca4de91bbd5 published successfully.
+  Allow 30-60 seconds, then open the Service Map and select 'Last 5 minutes':
+  https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#xray:service-map/map
+  Submission step: take a screenshot showing the full NovaMart-Orchestrator → worker-agent call chain.
+
+────────────────────────────────────────────────────────────
+Session: 28ef3b33 | Customer: CUST-003
+Query: How much would 5 items at $29.99 be with a 10% discount?
+I'll help you calculate that. Let me initialize the session first and then work through the calculation.
+Tool #8: initialize_session
+Now let me calculate the total with the discount:
+
+**Calculation:**
+- 5 items × $29.99 = $149.95
+- 10% discount = $149.95 × 0.10 = $14.995
+- Final total = $149.95 - $14.995 = **$134.955**
+- **Rounded to currency: $134.96**
+
+Now let me compose the final response:
+Tool #9: route_to_communication_agent
+
+  ────────────────────────────────────────────────────────────────────
+  [ STEP 06 ]  COMMUNICATION AGENT
+             Role  : Compose the final customer-facing response
+             Model : us.anthropic.claude-sonnet-4-5-20250929-v1:0
+  ────────────────────────────────────────────────────────────────────
+
+Tool #3: get_full_workflow_context
+Dear Customer,
+
+Thank you for contacting NovaMart!
+
+I'd be happy to help you calculate the total cost for your purchase:
+
+**Calculation Breakdown:**
+- **Item Price:** $29.99 each
+- **Quantity:** 5 items
+- **Subtotal:** $29.99 × 5 = **$149.95**
+- **Discount:** 10% off
+- **Discount Amount:** $149.95 × 0.10 = **$14.995** (approximately $15.00)
+- **Final Total:** $149.95 - $15.00 = **$134.95**
+
+So with a 10% discount, 5 items at $29.99 each would cost you **$134.95**.
+
+If you're ready to place an order or have any questions about our products, shipping, or current promotions, please let me know. I'm here to help!
+
+Best regards,  
+**NovaMart Customer Support Team**
+
+---
+*Session ID: 28ef3b33*             Status : [COMPLETE]  Elapsed: 5.9s  (LLM may still stream final text below)
+             State  : DynamoDB[communication_agent]  version 0 -> 1
+Perfect! Here's your calculation:
+
+**Breakdown:**
+- 5 items × $29.99 = $149.95
+- 10% discount = $14.995
+- **Final Total: $134.96**
+
+So 5 items at $29.99 each with a 10% discount would cost you **$134.96**.
+
+Is there anything else I can help you with?Response: Perfect! Here's your calculation:
+
+**Breakdown:**
+- 5 items × $29.99 = $149.95
+- 10% discount = $14.995
+- **Final Total: $134.96**
+
+So 5 items at $29.99 each with a 10% discount would cost you **$134.96**.
+
+Is there anything else I can help you with?
+
+
+  X-Ray trace 1-6b11230f-f6f43de7ffa2af15dd0f8eb7 published successfully.
+  Allow 30-60 seconds, then open the Service Map and select 'Last 5 minutes':
+  https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#xray:service-map/map
+  Submission step: take a screenshot showing the full NovaMart-Orchestrator → worker-agent call chain.
