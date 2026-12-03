@@ -524,7 +524,7 @@ def build_policy_agent() -> Agent:
     # Create the ShippingPolicyRetrieverAgent with the tool above
     ShippingPolicyRetrieverAgent = Agent(
         model=BedrockModel(model_id=config.WORKER_MODEL_ID, region_name=config.AWS_REGION, temperature=0.0),
-        system_prompt="You are a Shipping Policy Retriever agent for an ecommerce store. Your only job is to retrieve 'shipping policy' related passages using retrieve_shipping_policy tool",
+        system_prompt="You are a Shipping Policy Retriever agent for an ecommerce store. Your job is to retrieve 'shipping policy' related passages using retrieve_shipping_policy tool. ALWAYS check the passages to see if there is relevant info there",
         tools=[retrieve_shipping_policy]
     )
 
@@ -1572,7 +1572,7 @@ def deploy_all():
 # Order IDs match infrastructure/seed_data.py.
 TEST_CASES = [
     ("CUST-001", "I want to return my wireless headphones from order ORD-27176"),
-    ("CUST-002", "What is the return policy for premium customers?"),
+    ("CUST-002", "Can you please tell me the return and shipping policy for premium customers?"),
     ("CUST-003", "How much would 5 items at $29.99 be with a 10% discount?"),
 ]
 
